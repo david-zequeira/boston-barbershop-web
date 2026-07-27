@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://david-zequeira.github.io/boston-barbershop-web/sitemap.xml
