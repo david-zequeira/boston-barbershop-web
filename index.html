@@ -111,16 +111,7 @@
 
   .container { max-width: 1280px; margin: 0 auto; padding: 0 clamp(24px, 5vw, 72px); }
 
-  /* ═══ Smooth-scroll scaffolding ═══ */
-  #spacer { display: none; }
   #world { position: relative; }
-  body.smooth #spacer { display: block; }
-  body.smooth #world {
-    position: fixed;
-    top: 0; left: 0;
-    width: 100%;
-    will-change: transform;
-  }
 
   /* ═══ Cinematic overlays ═══ */
   #grain {
@@ -938,19 +929,8 @@
 
   /* ═══ Galería — recorrido horizontal ═══ */
   .g-sticky { position: relative; }
-  body.smooth .g-sticky {
-    height: 100vh;
-    height: 100svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    overflow: hidden;
-    will-change: transform;
-  }
-  body.smooth #gallery { padding: 0; }
   .g-head-wrap { padding-top: clamp(70px, 10vh, 130px); }
-  body.smooth .g-head-wrap { padding-top: 0; }
-  body:not(.smooth) #gallery { padding-bottom: clamp(80px, 12vh, 150px); }
+  #gallery { padding-bottom: clamp(80px, 12vh, 150px); }
   .gallery-head { display: flex; justify-content: space-between; align-items: baseline; gap: 32px; flex-wrap: wrap; margin-bottom: clamp(36px, 5vh, 56px); }
   .gallery-head h2 { font-size: clamp(34px, 4.2vw, 60px); margin: 0; }
   .g-progress {
@@ -968,17 +948,14 @@
     display: flex;
     gap: clamp(20px, 3vw, 44px);
     padding: 4px clamp(24px, 5vw, 72px) 28px;
-  }
-  body:not(.smooth) .strip {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: thin;
     scrollbar-color: var(--brass) transparent;
   }
-  body:not(.smooth) .strip::-webkit-scrollbar { height: 3px; }
-  body:not(.smooth) .strip::-webkit-scrollbar-thumb { background: var(--brass); }
-  body:not(.smooth) .strip::-webkit-scrollbar-track { background: rgba(19, 17, 16, 0.07); }
-  body.smooth .strip { width: max-content; will-change: transform; padding-bottom: 4px; }
+  .strip::-webkit-scrollbar { height: 3px; }
+  .strip::-webkit-scrollbar-thumb { background: var(--brass); }
+  .strip::-webkit-scrollbar-track { background: rgba(19, 17, 16, 0.07); }
   .plate {
     flex: 0 0 auto;
     width: min(440px, 78vw);
@@ -1516,7 +1493,6 @@
   <div class="nav-progress" id="navProgress"></div>
 </header>
 
-<div id="spacer" aria-hidden="true"></div>
 <main id="world">
 
 <!-- ══════════════ HERO ══════════════ -->
@@ -1854,11 +1830,10 @@
     "use strict";
     var rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var coarse = window.matchMedia("(pointer: coarse)").matches;
-    var smooth = !rm && !coarse;
+    var smooth = false;
     if (rm) document.body.classList.add("rm");
 
     var world = document.getElementById("world");
-    var spacer = document.getElementById("spacer");
     var nav = document.getElementById("nav");
     var navProgress = document.getElementById("navProgress");
     var glow = document.getElementById("glow");
@@ -2031,7 +2006,6 @@
         r = gSection.getBoundingClientRect();
         gTop = r.top + cur;
         docH = world.offsetHeight;
-        spacer.style.height = docH + "px";
       } else {
         docH = document.documentElement.scrollHeight;
       }
