@@ -78,7 +78,17 @@
 
   *, *::before, *::after { box-sizing: border-box; }
 
+  html {
+    margin: 0;
+    padding: 0;
+    background: var(--porcelain);
+  }
+
   body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
     background: var(--porcelain);
     color: var(--ink);
     font-family: var(--sans);
@@ -430,6 +440,11 @@
     position: absolute;
     inset: -6% -4%;
     will-change: transform;
+    background-image: url("assets/video/hero-poster.jpg");
+    background-size: cover;
+    background-position: center 30%;
+    background-repeat: no-repeat;
+    background-color: var(--espresso);
   }
   .settle {
     position: absolute; inset: 0;
@@ -451,6 +466,23 @@
   @keyframes drift {
     from { transform: scale(1.02) translate3d(0, 0, 0); }
     to   { transform: scale(1.09) translate3d(-1.4%, -1%, 0); }
+  }
+  @keyframes driftMobile {
+    from { transform: scale(1.005) translate3d(0, 0, 0); }
+    to   { transform: scale(1.04) translate3d(-0.8%, -0.6%, 0); }
+  }
+  /* En móvil el vídeo vertical ya llena el hueco: menos sobrescaneo = más nitidez */
+  @media (max-width: 700px) {
+    .hero-media {
+      inset: -3% -2%;
+      background-image: url("assets/video/hero-poster-mobile.jpg");
+      background-position: center center;
+    }
+    .settle { transform: scale(1.12); }
+    .hero-media video {
+      object-position: center center;
+      animation-name: driftMobile;
+    }
   }
   .hero-scrim {
     position: absolute;
@@ -828,7 +860,7 @@
   .menu-row:hover .menu-price { color: var(--brass-ink); transform: translate3d(-3px, 0, 0); }
   .menu-dur { font-size: 11.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--smoke); }
   @media (max-width: 640px) {
-    .menu-row { grid-template-columns: 1fr; padding: 26px 6px; }
+    .menu-row { grid-template-columns: 1fr; padding: 26px 0; }
     .menu-meta { grid-row: auto; grid-column: 1; }
   }
 
@@ -1005,14 +1037,16 @@
   .plate.cta-plate .serif, .plate.cta-plate .btn-ghost { position: relative; z-index: 1; }
 
   /* ═══ Opiniones ═══ */
-  .quote-stage { position: relative; min-height: 300px; }
+  /* Todas las citas comparten la misma celda del grid: la altura la marca la
+     más larga, sin saltos al rotar y sin hueco muerto bajo las más cortas. */
+  .quote-stage { position: relative; display: grid; align-items: center; }
   .quote {
-    position: absolute;
-    inset: 0;
+    grid-column: 1;
+    grid-row: 1;
     visibility: hidden;
     pointer-events: none;
   }
-  .quote.is-active { visibility: visible; pointer-events: auto; position: relative; }
+  .quote.is-active { visibility: visible; pointer-events: auto; }
   .quote blockquote {
     font-family: var(--serif);
     font-size: clamp(28px, 4vw, 56px);
@@ -1021,6 +1055,7 @@
     max-width: 26ch;
   }
   .quote blockquote .ital { font-style: italic; color: var(--brass-ink); }
+  .quote blockquote .q-end { font-style: normal; color: var(--ink); }
   .quote-attrib {
     display: flex; align-items: center; gap: 20px;
     opacity: 0;
@@ -1346,13 +1381,16 @@
     .hero h1 { margin-bottom: 36px; }
     .hero-eyebrow { font-size: 10px; letter-spacing: 0.18em; margin-bottom: 22px; }
     .hero-row { gap: 28px; }
-    .hero-note { max-width: 100%; }
+    /* Deja hueco al botón flotante de WhatsApp para que no tape el texto */
+    .hero-note { max-width: 100%; padding-right: 68px; }
     .btn-ghost { padding: 17px 36px; }
     .seal { width: 96px; height: 96px; margin-bottom: 26px; }
     .manifesto-grid { gap: 44px; }
     .services-head { margin-bottom: 30px; }
     .eyebrow-row { margin-bottom: 40px; }
-    .menu-name { gap: 12px; }
+    /* Sin hover en táctil: el filete decorativo solo desalineaba el nombre */
+    .menu-name { gap: 0; }
+    .menu-name::before { display: none; }
     .craft-grid { gap: 40px; }
     .craft-fact { padding: 18px 0; }
     .craft-fact:nth-child(odd) { padding-right: 14px; }
@@ -1360,7 +1398,6 @@
     .craft-fact .serif { font-size: 26px; }
     .g-head-wrap { padding-top: 84px; }
     .gallery-head { margin-bottom: 28px; }
-    .quote-stage { min-height: 240px; }
     .quote blockquote { margin-bottom: 30px; }
     .quote-nav { margin-top: 36px; }
     .reserve-grid { gap: 48px; }
@@ -1374,6 +1411,8 @@
     .footer-grid { padding-bottom: 52px; }
     .giant { font-size: clamp(48px, 17vw, 240px); }
     .footer-base { flex-direction: column; gap: 10px; align-items: flex-start; }
+    /* El botón flotante de WhatsApp cae justo aquí al final de la página */
+    .footer-clock { padding-right: 68px; }
     .hero-actions { flex-direction: column; align-items: flex-start; gap: 22px; }
     .hero h1 { font-size: clamp(37px, 11vw, 48px); }
     #heroTitle .mask:nth-child(2) { margin-left: 18px; }
@@ -1499,7 +1538,8 @@
 <section class="hero" id="top">
   <div class="hero-media" id="heroMedia">
     <div class="settle">
-      <video autoplay muted loop playsinline poster="assets/video/hero-poster.jpg">
+      <video id="heroVideo" autoplay muted loop playsinline preload="auto" disablepictureinpicture>
+        <source src="assets/video/hero-mobile.mp4" type="video/mp4" media="(max-width: 700px)">
         <source src="assets/video/hero.mp4" type="video/mp4">
       </video>
     </div>
@@ -1696,21 +1736,21 @@
     </div>
     <div class="quote-stage" data-reveal id="quoteStage" aria-live="polite">
       <div class="quote is-active">
-        <blockquote data-split>&ldquo;Mejor corte de Madrid. Rápido, puntual, <span class="ital">de 10.</span>&rdquo;</blockquote>
+        <blockquote data-split>&ldquo;Mejor corte de Madrid. Rápido, puntual, <span class="ital">de 10.<span class="q-end">&rdquo;</span></span></blockquote>
         <div class="quote-attrib">
           <span class="rule" aria-hidden="true"></span>
           <div><strong>Daniel</strong>Reseña verificada · 5/5</div>
         </div>
       </div>
       <div class="quote">
-        <blockquote data-split>&ldquo;Llevo viniendo aquí más de 10 años, y <span class="ital">nunca fallan.</span>&rdquo;</blockquote>
+        <blockquote data-split>&ldquo;Llevo viniendo aquí más de 10 años, y <span class="ital">nunca fallan.<span class="q-end">&rdquo;</span></span></blockquote>
         <div class="quote-attrib">
           <span class="rule" aria-hidden="true"></span>
           <div><strong>Miguel</strong>Reseña verificada · 5/5</div>
         </div>
       </div>
       <div class="quote">
-        <blockquote data-split>&ldquo;Corte perfecto, gran servicio, mi hijo <span class="ital">encantado.</span>&rdquo;</blockquote>
+        <blockquote data-split>&ldquo;Corte perfecto, gran servicio, mi hijo <span class="ital">encantado.<span class="q-end">&rdquo;</span></span></blockquote>
         <div class="quote-attrib">
           <span class="rule" aria-hidden="true"></span>
           <div><strong>Rober</strong>Reseña verificada · 5/5</div>
@@ -2215,11 +2255,13 @@
 
       /* Vídeo del hero: en pausa fuera de pantalla (batería en móvil) */
       if (vid && !rm) {
-        if (cur > vh * 1.35) {
+        var wantsPlay = cur <= vh * 1.35;
+        if (!wantsPlay) {
+          heroWantsPlay = false;
           if (!vid.paused) vid.pause();
-        } else if (vid.paused) {
-          var pp2 = vid.play();
-          if (pp2 && pp2.catch) pp2.catch(function () {});
+        } else if (!heroWantsPlay) {
+          heroWantsPlay = true;
+          tryPlayHero();
         }
       }
 
@@ -2325,6 +2367,41 @@
     requestAnimationFrame(frame);
 
     if (rm && vid) { vid.removeAttribute("autoplay"); vid.pause(); }
+
+    /* ───────── Autoplay del hero a prueba de balas ─────────
+       Safari en modo de bajo consumo, el ahorro de datos de Android y las
+       pestañas en segundo plano bloquean el autoplay. Reintentamos cuando el
+       vídeo está listo, cuando la pestaña vuelve a verse y —como último
+       recurso— en la primera interacción del usuario. */
+    var heroWantsPlay = true;
+    function tryPlayHero() {
+      if (!vid || rm || !heroWantsPlay) return;
+      if (document.hidden || !vid.paused) return;
+      var p = vid.play();
+      if (p && p.catch) p.catch(function () { /* bloqueado: se reintenta al interactuar */ });
+    }
+    if (vid && !rm) {
+      ["loadeddata", "canplay", "canplaythrough", "stalled", "suspend"].forEach(function (ev) {
+        vid.addEventListener(ev, tryPlayHero);
+      });
+      vid.addEventListener("pause", function () {
+        /* Si algo externo lo pausa mientras debería verse, lo recuperamos. */
+        if (heroWantsPlay && !document.hidden) setTimeout(tryPlayHero, 120);
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) tryPlayHero();
+      });
+      window.addEventListener("pageshow", tryPlayHero);
+      var kickEvents = ["touchstart", "pointerdown", "click", "keydown", "scroll"];
+      var kickOnGesture = function () {
+        tryPlayHero();
+        if (vid && !vid.paused) {
+          kickEvents.forEach(function (ev) { window.removeEventListener(ev, kickOnGesture, true); });
+        }
+      };
+      kickEvents.forEach(function (ev) { window.addEventListener(ev, kickOnGesture, true); });
+      tryPlayHero();
+    }
 
     /* ───────── Navegación con scroll ───────── */
     function scrollToTarget(sel) {

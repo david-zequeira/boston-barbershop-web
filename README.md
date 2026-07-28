@@ -2,9 +2,37 @@
 
 Sitio web oficial de **Boston Barber Shop** (C. José Arcones Gil 4, 28017 Madrid).
 
-Página única, sin dependencias externas: todo el diseño, las fotos y el vídeo van
-incrustados en `index.html`. No hay build, no hay frameworks — lo que ves en el
-archivo es lo que se sirve.
+Página única, sin dependencias externas: el diseño y las fotos van incrustados en
+`index.html`. No hay build, no hay frameworks — lo que ves en el archivo es lo
+que se sirve. Fuera del HTML solo vive `assets/` (logo, favicon, og y los vídeos
+del hero).
+
+### Vídeo del hero
+
+Se sirve en dos versiones y el navegador descarga **solo** la que le toca, según
+el `media` de cada `<source>`:
+
+| Fichero | Cuándo | Resolución |
+|---------|--------|------------|
+| `assets/video/hero-mobile.mp4` | `media="(max-width: 700px)"` | 864×1728 (vertical) |
+| `assets/video/hero.mp4` | resto | 960×540 (apaisado, original) |
+| `assets/video/hero-poster*.jpg` | primer fotograma, de fondo en `.hero-media` | — |
+
+El original es apaisado 960×540. En un móvil vertical solo se veía ~26 % de su
+ancho ampliado ~4,5×, y por eso se veía borroso. La versión vertical es un
+recorte central reencodado con `lanczos` + enfoque, así que el móvil amplía
+mucho menos.
+
+> **La mejora de calidad más grande sería regenerar estos ficheros desde el
+> material original.** El vídeo del repo es 960×540; si lo grabasteis con el
+> móvil, el original casi seguro es 1080p o 4K. Con esa fuente el hero en móvil
+> pasaría de «mejorado» a realmente nítido.
+
+Para regenerar la versión móvil (requiere `ffmpeg`):
+
+```bash
+ffmpeg -i ORIGINAL.mp4 -an -vf "crop=270:540:345:0,scale=864:-2:flags=lanczos,unsharp=5:5:0.8:5:5:0.0" -c:v libx264 -profile:v high -preset veryslow -crf 29 -pix_fmt yuv420p -movflags +faststart assets/video/hero-mobile.mp4
+```
 
 ## Despliegue
 
@@ -26,6 +54,7 @@ Todo está en `index.html`. Busca y cambia:
 | Servicios y precios | sección `SERVICIOS` (`menu-row`) — copiados del menú de Treatwell |
 | Reseñas | sección `OPINIONES` (`blockquote`) |
 | Logo | `assets/logo.png`, `assets/favicon.png` y los `src` incrustados |
+| Vídeo del hero | `assets/video/hero.mp4` y `assets/video/hero-mobile.mp4` |
 | Redes sociales | sección `PIE` (`Síguenos`) |
 
 > Todos los botones de «Reservar» abren la agenda oficial de Treatwell:
